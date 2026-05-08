@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IronLog">
+<meta name="theme-color" content="#0C1A28">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>IronLog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:          #0C1A28;
+    --bg-raised:   #101F2E;
+    --bg-card:     #152434;
+    --bg-card2:    #0E1C2C;
+
+    --teal:        #2EA896;
+    --teal-dim:    #1D7268;
+    --teal-glow:   rgba(46,168,150,0.14);
+    --teal-border: rgba(46,168,150,0.26);
+
+    --blue:        #4A88C7;
+    --blue-dim:    #2D5A8E;
+    --blue-glow:   rgba(74,136,199,0.14);
+    --blue-border: rgba(74,136,199,0.24);
+
+    --gold:        #D4A84B;
+    --gold-dim:    #9A7A35;
+    --gold-glow:   rgba(212,168,75,0.14);
+    --gold-border: rgba(212,168,75,0.24);
+
+    --text:        #E0EBF4;
+    --text-mid:    #88AABF;
+    --text-dim:    #48677E;
+
+    --border:      rgba(46,168,150,0.14);
+    --border-card: rgba(74,136,199,0.12);
+
+    --radius:    16px;
+    --radius-sm: 10px;
+    --shadow:    0 2px 16px rgba(0,0,0,0.30);
+    --shadow-lg: 0 6px 32px rgba(0,0,0,0.44);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    padding-bottom: 90px;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ──────────────────────────────────────── */
+  .header {
+    background: var(--bg-raised);
+    padding: 52px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .header-row { display: flex; align-items: center; justify-content: space-between; }
+  .app-name { font-family: 'Lora', serif; font-size: 20px; font-weight: 700; color: var(--teal); }
+  .date-chip {
+    background: var(--teal-glow); border: 1px solid var(--teal-border);
+    color: var(--teal); font-size: 11px; font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 20px;
+  }
+
+
+  /* ── BOTTOM NAV ──────────────────────────────────── */
+  .nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: var(--bg-raised); border-top: 1px solid var(--border);
+    display: flex; z-index: 10;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 3px; padding: 10px 0 12px;
+    font-size: 10px; font-weight: 500; letter-spacing: 0.04em;
+    color: var(--text-dim); border: none; background: none; cursor: pointer;
+    transition: color 0.2s;
+  }
+  .nav-btn.active { color: var(--teal); }
+  .nav-btn svg { width: 20px; height: 20px; stroke-width: 1.6; stroke: currentColor; fill: none; }
+
+  /* ── PAGES ───────────────────────────────────────── */
+  .page { display: none; padding: 16px; }
+  .page.active { display: block; }
+
+  /* ── LABELS ──────────────────────────────────────── */
+  .section-label {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text-dim);
+    margin: 20px 0 10px 2px;
+  }
+
+  /* ── DATE NAV ────────────────────────────────────── */
+  .date-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; padding: 4px 0;
+  }
+  .date-nav-btn {
+    background: var(--bg-card); border: 1px solid var(--border-card);
+    color: var(--text-mid); border-radius: 10px;
+    padding: 8px 16px; font-size: 18px; cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .date-nav-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .date-nav-center { text-align: center; flex: 1; }
+  .date-nav-label { font-weight: 500; font-size: 15px; color: var(--text); }
+  .date-nav-today-btn {
+    background: none; border: none; color: var(--teal-dim);
+    cursor: pointer; font-size: 11px;
+    font-family: 'DM Sans', sans-serif; margin-top: 3px;
+    display: block; width: 100%;
+  }
+
+  /* ── DAILY STATS CARD ────────────────────────────── */
+  .stats-card {
+    background: var(--bg-card2); border: 1px solid var(--border-card);
+    border-radius: var(--radius-sm); padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 10px; box-shadow: var(--shadow);
+  }
+  .stats-card-field { flex: 1; }
+  .stats-card-divider { width: 1px; height: 36px; background: var(--border-card); flex-shrink: 0; }
+  .field-label {
+    font-size: 10px; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;
+  }
+  .field-input-row { display: flex; align-items: center; gap: 5px; }
+  .field-input {
+    background: var(--bg); border: 1px solid var(--teal-border);
+    border-radius: 8px; color: var(--text);
+    padding: 6px 8px; font-size: 18px; font-family: 'Lora', serif;
+    font-weight: 500; width: 76px; outline: none; transition: border-color 0.2s;
+  }
+  .field-input:focus { border-color: var(--teal); }
+  .field-unit { font-size: 12px; color: var(--text-mid); white-space: nowrap; }
+  .field-saved { font-size: 11px; color: var(--teal); }
+
+  /* ── WORKOUT HEADER CARD ─────────────────────────── */
+  .workout-card {
+    background: linear-gradient(135deg, #122535 0%, #0D1E2E 100%);
+    border: 1px solid var(--teal-border);
+    border-radius: var(--radius); padding: 18px;
+    margin-bottom: 10px; box-shadow: var(--shadow-lg);
+  }
+  .workout-card.is-pull  { border-color: var(--blue-border); background: linear-gradient(135deg, #0F1E30 0%, #0A182A 100%); }
+  .workout-card.is-opt   { border-color: var(--gold-border);  background: linear-gradient(135deg, #1A1A0E 0%, #141408 100%); }
+  .workout-card.is-rest  { border-color: rgba(72,103,126,0.22); background: linear-gradient(135deg, #0F1C28 0%, #0A1520 100%); }
+  .workout-type-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .workout-type-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .workout-card .workout-type-label       { color: var(--teal); }
+  .workout-card.is-pull .workout-type-label { color: var(--blue); }
+  .workout-card.is-opt  .workout-type-label { color: var(--gold); }
+  .workout-card.is-rest .workout-type-label { color: var(--text-dim); }
+  .workout-override-btn {
+    background: none; border: 1px solid var(--border-card);
+    color: var(--text-dim); border-radius: 8px; padding: 3px 10px;
+    font-size: 11px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .workout-override-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .workout-name { font-family: 'Lora', serif; font-size: 22px; color: var(--text); margin: 4px 0 2px; }
+  .workout-subtitle { font-size: 13px; color: var(--text-mid); }
+  .progress-bar   { height: 3px; background: rgba(46,168,150,0.18); border-radius: 2px; margin-top: 14px; overflow: hidden; }
+  .progress-bar.pull { background: rgba(74,136,199,0.18); }
+  .progress-fill  { height: 100%; background: var(--teal); border-radius: 2px; transition: width 0.4s ease; }
+  .progress-fill.pull { background: var(--blue); }
+  .progress-row   { display: flex; justify-content: space-between; margin-top: 8px; }
+  .progress-text  { font-size: 12px; color: var(--text-mid); }
+
+  /* ── EXERCISE CARD ───────────────────────────────── */
+  .exercise-card {
+    background: var(--bg-card); border: 1px solid var(--border-card);
+    border-radius: var(--radius); padding: 14px 16px;
+    margin-bottom: 8px; box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 14px;
+    cursor: pointer; transition: transform 0.15s, border-color 0.2s;
+    user-select: none;
+  }
+  .exercise-card:active { transform: scale(0.98); }
+  .exercise-card.done      { border-color: var(--teal-dim); background: rgba(29,114,104,0.14); }
+  .exercise-card.done.pull { border-color: var(--blue-dim); background: rgba(45,90,142,0.14); }
+  .check-circle {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1.5px solid var(--text-dim);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.2s; background: transparent;
+  }
+  .exercise-card.done      .check-circle { background: var(--teal-dim); border-color: var(--teal); }
+  .exercise-card.done.pull .check-circle { background: var(--blue-dim); border-color: var(--blue); }
+  .check-circle svg { width: 15px; height: 15px; stroke: var(--text); stroke-width: 2.5; opacity: 0; transition: opacity 0.2s; fill: none; }
+  .exercise-card.done .check-circle svg { opacity: 1; }
+  .ex-info { flex: 1; min-width: 0; }
+  .ex-name { font-weight: 500; font-size: 15px; color: var(--text); }
+  .exercise-card.done .ex-name { color: var(--text-mid); }
+  .ex-meta { font-size: 12px; color: var(--text-mid); margin-top: 2px; }
+  .ex-note { font-size: 11px; color: var(--text-dim); margin-top: 2px; font-style: italic; }
+
+  /* ── REST CARD ───────────────────────────────────── */
+  .rest-card {
+    background: var(--bg-card2); border: 1px solid var(--border-card);
+    border-radius: var(--radius); padding: 28px 20px;
+    text-align: center; margin-bottom: 8px;
+  }
+  .rest-card .rest-icon { font-size: 36px; margin-bottom: 10px; }
+  .rest-card h3 { font-family: 'Lora', serif; font-size: 20px; margin-bottom: 8px; }
+  .rest-card p { font-size: 13px; color: var(--text-mid); line-height: 1.6; }
+
+  /* ── CALENDAR ────────────────────────────────────── */
+  .cal-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .cal-nav-btn {
+    background: var(--bg-card); border: 1px solid var(--border-card);
+    color: var(--text-mid); border-radius: 8px;
+    padding: 6px 14px; font-size: 16px; cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .cal-nav-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .cal-nav-label { font-family: 'Lora', serif; font-size: 16px; color: var(--text); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; margin-bottom: 14px; }
+  .cal-day-hdr {
+    font-size: 9px; font-weight: 600; text-align: center;
+    color: var(--text-dim); letter-spacing: 0.05em;
+    text-transform: uppercase; padding: 4px 0;
+  }
+  .cal-cell {
+    aspect-ratio: 1; border-radius: 9px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500; color: var(--text-dim);
+    background: var(--bg-card); border: 1px solid var(--border-card);
+    cursor: pointer; transition: transform 0.12s; gap: 1px;
+  }
+  .cal-cell:active { transform: scale(0.93); }
+  .cal-cell.empty  { background: transparent; border-color: transparent; cursor: default; }
+  .cal-cell.today  { background: var(--teal-glow); border-color: var(--teal); color: var(--teal); }
+  .cal-cell.has-workout { color: var(--text); }
+  .cal-cell.all-done    { background: rgba(29,114,104,0.22); border-color: var(--teal-dim); color: var(--teal); }
+  .cal-cell.partial     { background: rgba(29,114,104,0.09); border-color: rgba(46,168,150,0.2); color: var(--text-mid); }
+  .cal-cell.pull-done   { background: rgba(45,90,142,0.22); border-color: var(--blue-dim); color: var(--blue); }
+  .cal-cell.pull-partial{ background: rgba(45,90,142,0.09); border-color: rgba(74,136,199,0.2); color: var(--text-mid); }
+  .cell-num  { font-size: 12px; line-height: 1; }
+  .cell-tag  { font-size: 8px; line-height: 1; opacity: 0.75; letter-spacing: 0.02em; }
+  .cell-wt   { font-size: 8px; line-height: 1; color: var(--gold); }
+
+  /* ── STAT CARDS ──────────────────────────────────── */
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .stat-card {
+    background: var(--bg-card); border: 1px solid var(--border-card);
+    border-radius: var(--radius-sm); padding: 14px;
+  }
+  .stat-val { font-family: 'Lora', serif; font-size: 26px; color: var(--gold); }
+  .stat-val span { font-size: 13px; color: var(--text-mid); }
+  .stat-label { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  /* ── HISTORY DETAIL ──────────────────────────────── */
+  .history-detail {
+    background: var(--bg-card); border: 1px solid var(--border-card);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 10px;
+  }
+  .back-btn {
+    background: var(--bg-card2); border: 1px solid var(--border-card);
+    color: var(--text-mid); border-radius: 20px;
+    padding: 6px 14px; font-size: 12px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    display: inline-flex; align-items: center; gap: 5px;
+    margin-bottom: 14px;
+  }
+
+  /* ── TYPE PILLS ──────────────────────────────────── */
+  .type-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+  .type-pill {
+    background: var(--bg-card); border: 1px solid var(--border-card);
+    color: var(--text-mid); border-radius: 20px; padding: 6px 14px;
+    font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .type-pill.sel-teal { background: var(--teal-glow); border-color: var(--teal); color: var(--teal); }
+  .type-pill.sel-blue { background: var(--blue-glow); border-color: var(--blue); color: var(--blue); }
+  .type-pill.sel-gold { background: var(--gold-glow); border-color: var(--gold); color: var(--gold); }
+  .type-pill.sel-dim  { background: rgba(72,103,126,0.1); border-color: rgba(72,103,126,0.28); color: var(--text-dim); }
+
+  /* ── SETTINGS ────────────────────────────────────── */
+  .settings-card {
+    background: var(--bg-card); border: 1px solid var(--border-card);
+    border-radius: var(--radius); padding: 18px; margin-bottom: 10px;
+  }
+  .settings-label {
+    font-size: 10px; color: var(--text-dim); letter-spacing: 0.09em;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .settings-input, .settings-select {
+    background: var(--bg); border: 1px solid var(--teal-border);
+    border-radius: var(--radius-sm); color: var(--text);
+    padding: 9px 12px; font-size: 14px; font-family: 'DM Sans', sans-serif;
+    outline: none; width: 100%; transition: border-color 0.2s;
+    margin-bottom: 10px; appearance: none;
+  }
+  .settings-input:focus, .settings-select:focus { border-color: var(--teal); }
+  .settings-btn {
+    background: var(--teal-dim); border: none; color: var(--text);
+    border-radius: var(--radius-sm); padding: 11px 18px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; width: 100%;
+    margin-top: 4px; transition: background 0.2s;
+  }
+  .settings-btn:hover { background: var(--teal); }
+  .settings-btn.alt { background: var(--blue-dim); margin-top: 6px; }
+  .settings-btn.alt:hover { background: var(--blue); }
+  .settings-status { font-size: 12px; color: var(--teal); margin-top: 8px; min-height: 16px; }
+
+  /* ── MODAL ───────────────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+    z-index: 100; display: flex; align-items: flex-end;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--bg-raised); border-radius: 20px 20px 0 0;
+    padding: 20px 20px 38px; width: 100%; max-height: 80vh;
+    overflow-y: auto; border-top: 1px solid var(--teal-border);
+    box-shadow: 0 -8px 40px rgba(0,0,0,0.5);
+    transform: translateY(28px); transition: transform 0.25s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-handle { width: 36px; height: 3px; border-radius: 2px; background: var(--text-dim); margin: 0 auto 18px; }
+  .modal-title { font-family: 'Lora', serif; font-size: 20px; color: var(--text); margin-bottom: 10px; }
+  .modal-desc   { font-size: 13px; color: var(--text-mid); margin-bottom: 14px; line-height: 1.55; }
+  .modal-action-btn {
+    width: 100%; margin-top: 16px; padding: 12px;
+    background: var(--blue-dim); border: 1px solid var(--blue);
+    color: var(--text); border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: background 0.2s;
+  }
+  .modal-action-btn:hover { background: var(--blue); }
+
+  /* ── CONFETTI ────────────────────────────────────── */
+  #confettiWrap { position: fixed; inset: 0; pointer-events: none; z-index: 200; }
+  .confetti-piece { position: absolute; border-radius: 2px; animation: fall 1.2s ease-in forwards; }
+  @keyframes fall { to { transform: translateY(105vh) rotate(360deg); opacity: 0; } }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+</style>
+</head>
+<body>
+
+<div id="confettiWrap"></div>
+
+<!-- ── HEADER ─────────────────────────────────────────────────── -->
+<div class="header">
+  <div class="header-row">
+    <div class="app-name">⚡ IronLog</div>
+    <div class="date-chip" id="dateChip"></div>
+  </div>
+</div>
+
+<!-- ── TODAY PAGE ─────────────────────────────────────────────── -->
+<div class="page active" id="page-today">
+  <div class="date-nav">
+    <button class="date-nav-btn" onclick="changeDay(-1)">‹</button>
+    <div class="date-nav-center">
+      <div class="date-nav-label" id="viewDateLabel"></div>
+      <button class="date-nav-today-btn" id="backTodayBtn" onclick="goToday()" style="display:none;">↩ Back to Today</button>
+    </div>
+    <button class="date-nav-btn" onclick="changeDay(1)">›</button>
+  </div>
+  <div id="todayContent"></div>
+</div>
+
+<!-- ── HISTORY PAGE ───────────────────────────────────────────── -->
+<div class="page" id="page-history">
+  <div id="historyContent"></div>
+</div>
+
+<!-- ── SETTINGS PAGE ─────────────────────────────────────────── -->
+<div class="page" id="page-settings">
+
+  <div class="section-label">Program</div>
+  <div class="settings-card">
+    <div class="settings-label">Program Start Date</div>
+    <input type="date" class="settings-input" id="startDateInput">
+    <div class="settings-label">First Workout on Start Date</div>
+    <select class="settings-select" id="startTypeSelect">
+      <option value="0">Lower A — Squat Focus</option>
+      <option value="1">Upper A — Push Focus</option>
+      <option value="2">Lower B — Hinge Focus</option>
+      <option value="3">Upper B — Pull Focus</option>
+    </select>
+    <button class="settings-btn" onclick="saveSettings()">Save Program Settings</button>
+    <div class="settings-status" id="settingsStatus"></div>
+  </div>
+
+
+
+  <div class="section-label">Export</div>
+  <div class="settings-card">
+    <div style="font-size:13px;color:var(--text-mid);margin-bottom:12px;line-height:1.6;">Download your full log as a CSV — open in Excel to track trends over time.</div>
+    <button class="settings-btn alt" onclick="exportCSV()">⬇ Export Log as CSV</button>
+  </div>
+
+</div>
+
+<!-- ── BOTTOM NAV ─────────────────────────────────────────────── -->
+<nav class="nav">
+  <button class="nav-btn active" id="nav-today" onclick="showPage('today',0)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Today
+  </button>
+  <button class="nav-btn" id="nav-history" onclick="showPage('history',1)">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    History
+  </button>
+  <button class="nav-btn" id="nav-settings" onclick="showPage('settings',2)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Settings
+  </button>
+</nav>
+
+<!-- ── OVERRIDE MODAL ─────────────────────────────────────────── -->
+<div class="modal-overlay" id="overrideOverlay" onclick="closeOverride(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Change Workout</div>
+    <div class="modal-desc">Override the scheduled workout for this day only. The rotation for all other days stays unchanged.</div>
+    <div class="type-pills" id="overridePills"></div>
+    <button class="modal-action-btn" onclick="closeOverride()">Done</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// WORKOUT DATA
+// ═══════════════════════════════════════════════════════════════════
+const ROTATION = ['LowerA','UpperA','LowerB','UpperB'];
+const ALL_TYPES = ['LowerA','UpperA','LowerB','UpperB','Optional','Rest'];
+
+const WORKOUTS = {
+  LowerA: {
+    label:'Lower A', subtitle:'Squat Focus', icon:'🦵', color:'teal',
+    exercises:[
+      {id:'la1', name:'Goblet Squat',          meta:'3 × 10–15 reps',      note:'25 lb KB'},
+      {id:'la2', name:'Bulgarian Split Squat', meta:'3 × 8 reps each leg', note:'Bodyweight — your weight is real load here'},
+      {id:'la3', name:'DB Hip Thrust',         meta:'3 × 10–12 reps',      note:'35 lb DB across hips'},
+      {id:'la4', name:'Single Leg Calf Raise', meta:'2 × 15 reps each',    note:''},
+    ]
+  },
+  UpperA: {
+    label:'Upper A', subtitle:'Push Focus', icon:'💪', color:'blue',
+    exercises:[
+      {id:'ua1', name:'DB Floor Press',             meta:'3 × 10–12 reps', note:'17.5s each hand · 4-sec eccentric'},
+      {id:'ua2', name:'DB Shoulder Press',          meta:'3 × 10–12 reps', note:''},
+      {id:'ua3', name:'Push-Ups',                   meta:'3 × max reps',   note:'Your bodyweight = heavy stimulus'},
+      {id:'ua4', name:'Tricep Overhead Extension',  meta:'2 × 12–15 reps', note:'Dumbbell'},
+    ]
+  },
+  LowerB: {
+    label:'Lower B', subtitle:'Hinge Focus', icon:'🏋️', color:'teal',
+    exercises:[
+      {id:'lb1', name:'DB Romanian Deadlift', meta:'3 × 10–12 reps', note:'17.5s each hand · 4-sec eccentric + pause at bottom'},
+      {id:'lb2', name:'Single Leg RDL',       meta:'3 × 8 reps each', note:'Dumbbells'},
+      {id:'lb3', name:'Goblet Squat (Pause)', meta:'3 × 8 reps',     note:'3-sec hold at bottom'},
+      {id:'lb4', name:'Kettlebell Swing',     meta:'3 × 15 reps',    note:''},
+    ]
+  },
+  UpperB: {
+    label:'Upper B', subtitle:'Pull Focus', icon:'🔗', color:'blue',
+    exercises:[
+      {id:'ub1', name:'Single Arm DB Row',      meta:'3 × 10–12 reps each', note:'Chest supported on bench'},
+      {id:'ub2', name:'Prone Rear Delt Raise',  meta:'3 × 15 reps',         note:'Dumbbells, face down'},
+      {id:'ub3', name:'Chest Supported DB Row', meta:'3 × 10–12 reps',      note:''},
+      {id:'ub4', name:'Dumbbell Curl',          meta:'2 × 12–15 reps',      note:''},
+    ]
+  },
+  Optional: {
+    label:'Optional', subtitle:'Light Day', icon:'✨', color:'gold',
+    exercises:[
+      {id:'op1', name:'Kettlebell Swings', meta:'3 × 15 reps',   note:''},
+      {id:'op2', name:'Goblet Squat',      meta:'3 × 10 reps',   note:''},
+      {id:'op3', name:'Push-Ups',          meta:'3 × max reps',  note:''},
+      {id:'op4', name:'KB Farmer Carry',   meta:'2–3 passes',    note:'Any distance'},
+    ]
+  },
+  Rest: {
+    label:'Rest', subtitle:'Recovery', icon:'😴', color:'dim',
+    exercises:[]
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// JSONBIN CONFIG  (user fills in Settings tab)
+// ═══════════════════════════════════════════════════════════════════
+
+
+// ═══════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════
+let state = {
+  logs: {},
+  programStartDate: localDateKey(new Date()),
+  startRotationIndex: 0
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// DATE HELPERS
+// ═══════════════════════════════════════════════════════════════════
+function localDateKey(d) {
+  return d.getFullYear() + '-' +
+    String(d.getMonth()+1).padStart(2,'0') + '-' +
+    String(d.getDate()).padStart(2,'0');
+}
+function todayKey() { return localDateKey(new Date()); }
+function parseDate(s) {
+  const p = s.split('-').map(Number);
+  return new Date(p[0], p[1]-1, p[2], 12, 0, 0);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ROTATION LOGIC
+// ═══════════════════════════════════════════════════════════════════
+function getScheduledType(dateStr) {
+  const start  = parseDate(state.programStartDate);
+  const target = parseDate(dateStr);
+  const diff   = Math.round((target - start) / 86400000);
+  const idx    = ((diff % 4) + 4) % 4;
+  return ROTATION[(state.startRotationIndex + idx) % 4];
+}
+
+function getWorkoutType(dateStr) {
+  const log = state.logs[dateStr];
+  if (log && log.overridden && log.workoutType) return log.workoutType;
+  return getScheduledType(dateStr);
+}
+
+function getLog(dateStr) {
+  return state.logs[dateStr] || { workoutType: null, completed: [], weight: null, overridden: false };
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// STORAGE  (localStorage only)
+// ═══════════════════════════════════════════════════════════════════
+function loadState() {
+  const local = localStorage.getItem('ironlog_state');
+  if (local) { try { state = JSON.parse(local); } catch(e) {} }
+}
+
+function save() {
+  localStorage.setItem('ironlog_state', JSON.stringify(state));
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// PAGE NAVIGATION
+// ═══════════════════════════════════════════════════════════════════
+function showPage(name, idx) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+  if (name === 'history')  renderHistory();
+  if (name === 'settings') initSettings();
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// DATE NAVIGATION (Today page)
+// ═══════════════════════════════════════════════════════════════════
+let viewingDate = todayKey();
+
+function changeDay(delta) {
+  const d = parseDate(viewingDate);
+  d.setDate(d.getDate() + delta);
+  viewingDate = localDateKey(d);
+  renderToday();
+}
+
+function goToday() {
+  viewingDate = todayKey();
+  renderToday();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// RENDER TODAY
+// ═══════════════════════════════════════════════════════════════════
+function renderToday() {
+  const isToday = viewingDate === todayKey();
+  const d = parseDate(viewingDate);
+  const isFuture = viewingDate > todayKey();
+
+  const fullLabel = d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+  const shortLabel = d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+  document.getElementById('viewDateLabel').textContent =
+    isToday ? 'Today — ' + shortLabel : fullLabel;
+  document.getElementById('backTodayBtn').style.display = isToday ? 'none' : 'block';
+
+  const wType   = getWorkoutType(viewingDate);
+  const workout = WORKOUTS[wType];
+  const log     = getLog(viewingDate);
+  const completed = log.completed || [];
+  const isPull  = workout.color === 'blue';
+  const isOpt   = wType === 'Optional';
+  const isRest  = wType === 'Rest';
+
+  // Daily stats card (weight + sleep)
+  const weightVal = log.weight || '';
+  const sleepVal  = log.sleep  || '';
+  const weightCard = `
+    <div class="stats-card">
+      <div class="stats-card-field">
+        <div class="field-label">Weight</div>
+        <div class="field-input-row">
+          <input class="field-input" type="number" step="0.1" min="50" max="700"
+            id="weightInput" value="${weightVal}" placeholder="—"
+            onchange="saveWeight(this.value)">
+          <span class="field-unit">lbs</span>
+        </div>
+      </div>
+      <div class="stats-card-divider"></div>
+      <div class="stats-card-field">
+        <div class="field-label">Sleep</div>
+        <div class="field-input-row">
+          <input class="field-input" type="number" step="0.25" min="0" max="24"
+            id="sleepInput" value="${sleepVal}" placeholder="—"
+            onchange="saveSleep(this.value)">
+          <span class="field-unit">hrs</span>
+        </div>
+      </div>
+      <div id="statsSavedMsg" class="field-saved" style="display:none;">✓</div>
+    </div>`;
+
+  // Scheduled label for override indicator
+  const scheduled  = getScheduledType(viewingDate);
+  const isOverridden = log.overridden && log.workoutType && log.workoutType !== scheduled;
+  const cardClass  = isRest ? 'is-rest' : isOpt ? 'is-opt' : isPull ? 'is-pull' : '';
+
+  const container = document.getElementById('todayContent');
+
+  if (isRest) {
+    container.innerHTML = weightCard + `
+      <div class="workout-card ${cardClass}">
+        <div class="workout-type-row">
+          <div class="workout-type-label">Rest Day${isOverridden ? ' (overridden)' : ''}</div>
+          <button class="workout-override-btn" onclick="openOverride()">Change</button>
+        </div>
+        <div class="workout-name">😴 Recovery</div>
+        <div class="workout-subtitle">Let the gains consolidate</div>
+      </div>
+      <div class="rest-card">
+        <div class="rest-icon">🌿</div>
+        <h3>Nothing scheduled today</h3>
+        <p>Recovery is when muscle is actually built — not during the session. Want to move anyway? Tap Change above to switch to an Optional day.</p>
+      </div>`;
+    return;
+  }
+
+  // ── Nap logic ──────────────────────────────────────────────────────
+  // Only show naps for today (not future or past days)
+  const sleep = parseFloat(log.sleep) || null;
+  const napItems = [];
+  if (!isFuture && isToday && sleep !== null) {
+    if (sleep < 6) {
+      napItems.push({ id:'nap_lunch',     name:'Lunch Nap',     meta:'12:40 – 1:00 PM · 20 min', note:'Keep it to 20 min — start timer when you close your eyes' });
+      napItems.push({ id:'nap_afternoon', name:'Afternoon Nap', meta:'After workout · 20–30 min',  note:'Finish at least 5–6 hrs before bed' });
+    } else if (sleep < 8) {
+      napItems.push({ id:'nap_lunch',     name:'Lunch Nap',     meta:'12:40 – 1:00 PM · 20 min', note:'Keep it to 20 min — start timer when you close your eyes' });
+    }
+    // 8+ hours: no naps needed
+  }
+
+  const allItems   = [...napItems, ...workout.exercises];
+  const total      = allItems.length;
+  const doneCount  = allItems.filter(item => completed.includes(item.id)).length;
+  const pct        = total ? Math.round((doneCount / total) * 100) : 0;
+
+  const napCards = napItems.map(nap => {
+    const done = completed.includes(nap.id);
+    return `
+      <div class="exercise-card ${done ? 'done' : ''}" onclick="toggleExercise('${nap.id}')" style="border-color:${done ? 'var(--blue-dim)' : 'var(--blue-border)'};background:${done ? 'rgba(45,90,142,0.14)' : 'var(--bg-card2)'};">
+        <div class="check-circle" style="${done ? 'background:var(--blue-dim);border-color:var(--blue);' : ''}">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 12 4 12"/><polyline points="9 12 9 18"/></svg>
+        </div>
+        <div class="ex-info">
+          <div class="ex-name" style="color:${done ? 'var(--text-mid)' : 'var(--blue)'}">${nap.name}</div>
+          <div class="ex-meta">${nap.meta}</div>
+          ${nap.note ? `<div class="ex-note">${nap.note}</div>` : ''}
+        </div>
+        <div style="font-size:18px;opacity:0.5;">💤</div>
+      </div>`;
+  }).join('');
+
+  const exCards = workout.exercises.map(ex => {
+    const done      = completed.includes(ex.id);
+    const doneClass = done ? ('done' + (isPull ? ' pull' : '')) : '';
+    return `
+      <div class="exercise-card ${doneClass}" onclick="toggleExercise('${ex.id}')">
+        <div class="check-circle">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 12 4 12"/><polyline points="9 12 9 18"/></svg>
+        </div>
+        <div class="ex-info">
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-meta">${ex.meta}</div>
+          ${ex.note ? `<div class="ex-note">${ex.note}</div>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+
+  const napSleepNote = (!isFuture && isToday && sleep === null)
+    ? `<div style="font-size:12px;color:var(--text-dim);margin-bottom:8px;padding:8px 12px;background:var(--bg-card2);border-radius:8px;border:1px solid var(--border-card);">💤 Log your sleep hours above to see nap recommendations.</div>`
+    : '';
+
+  const futureNote = isFuture
+    ? `<div style="font-size:12px;color:var(--text-dim);margin-bottom:8px;padding:8px 12px;background:var(--bg-card2);border-radius:8px;border:1px solid var(--border-card);">📅 Scheduled — come back on this day to check exercises off.</div>`
+    : '';
+
+  const napSection = napCards
+    ? `<div class="section-label">Naps</div>${napCards}`
+    : '';
+
+  container.innerHTML = weightCard + `
+    <div class="workout-card ${cardClass}">
+      <div class="workout-type-row">
+        <div class="workout-type-label">${workout.label}${isOverridden ? ' · overridden' : ''}</div>
+        <button class="workout-override-btn" onclick="openOverride()">Change</button>
+      </div>
+      <div class="workout-name">${workout.icon} ${workout.subtitle}</div>
+      <div class="workout-subtitle">${total} items · tap to check off</div>
+      <div class="progress-bar ${isPull ? 'pull' : ''}">
+        <div class="progress-fill ${isPull ? 'pull' : ''}" style="width:${pct}%"></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-text">${doneCount} of ${total} complete</div>
+        <div class="progress-text">${pct}%</div>
+      </div>
+    </div>
+    ${futureNote}
+    ${napSleepNote}
+    ${napSection}
+    <div class="section-label">Exercises</div>
+    ${exCards}`;
+
+  // Confetti on full completion (naps + exercises)
+  if (!isFuture && isToday && doneCount === total && total > 0) {
+    setTimeout(confetti, 300);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TOGGLE EXERCISE
+// ═══════════════════════════════════════════════════════════════════
+function toggleExercise(exId) {
+  const log = getLog(viewingDate);
+  const completed = [...(log.completed || [])];
+  const idx = completed.indexOf(exId);
+  if (idx > -1) completed.splice(idx, 1);
+  else completed.push(exId);
+  state.logs[viewingDate] = Object.assign({}, log, { completed });
+  save();
+  renderToday();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// WEIGHT
+// ═══════════════════════════════════════════════════════════════════
+function saveWeight(val) {
+  const v = parseFloat(val);
+  if (isNaN(v) || v <= 0) return;
+  const log = getLog(viewingDate);
+  state.logs[viewingDate] = Object.assign({}, log, { weight: v });
+  save();
+  flashSaved();
+}
+
+function saveSleep(val) {
+  const v = parseFloat(val);
+  if (isNaN(v) || v < 0 || v > 24) return;
+  const log = getLog(viewingDate);
+  state.logs[viewingDate] = Object.assign({}, log, { sleep: v });
+  save();
+  flashSaved();
+}
+
+function flashSaved() {
+  const msg = document.getElementById('statsSavedMsg');
+  if (msg) { msg.style.display = 'block'; setTimeout(() => msg.style.display = 'none', 2000); }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// WORKOUT TYPE OVERRIDE
+// ═══════════════════════════════════════════════════════════════════
+const COLOR_MAP = { LowerA:'teal', UpperA:'blue', LowerB:'teal', UpperB:'blue', Optional:'gold', Rest:'dim' };
+
+function openOverride() {
+  const current = getWorkoutType(viewingDate);
+  const pills = document.getElementById('overridePills');
+  pills.innerHTML = ALL_TYPES.map(t => {
+    const w = WORKOUTS[t];
+    const cls = t === current ? 'sel-' + COLOR_MAP[t] : '';
+    return `<button class="type-pill ${cls}" onclick="setOverride('${t}')">
+      ${w.icon} ${w.label}
+      <span style="font-size:10px;opacity:0.65;"> · ${w.subtitle}</span>
+    </button>`;
+  }).join('');
+  document.getElementById('overrideOverlay').classList.add('open');
+}
+
+function setOverride(type) {
+  const log = getLog(viewingDate);
+  state.logs[viewingDate] = Object.assign({}, log, {
+    workoutType: type,
+    overridden: true,
+    completed: []   // reset completions when changing type
+  });
+  save();
+  closeOverride();
+  renderToday();
+}
+
+function closeOverride(e) {
+  if (e && e.target !== document.getElementById('overrideOverlay')) return;
+  document.getElementById('overrideOverlay').classList.remove('open');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// HISTORY — CALENDAR VIEW
+// ═══════════════════════════════════════════════════════════════════
+let histMonth = new Date().getMonth();
+let histYear  = new Date().getFullYear();
+let histViewDate = null;
+
+function renderHistory() {
+  const container = document.getElementById('historyContent');
+  if (histViewDate) { renderHistoryDay(histViewDate); return; }
+
+  const firstDay = new Date(histYear, histMonth, 1);
+  const lastDay  = new Date(histYear, histMonth + 1, 0);
+  const startDow = firstDay.getDay();
+  const totalDays= lastDay.getDate();
+  const monthLabel = firstDay.toLocaleDateString('en-US', { month:'long', year:'numeric' });
+
+  // Monthly stats
+  let monthSessions = 0, weightArr = [];
+  for (let day = 1; day <= totalDays; day++) {
+    const key = `${histYear}-${String(histMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const log = getLog(key);
+    const w   = WORKOUTS[getWorkoutType(key)];
+    if (w.exercises.length > 0 && (log.completed||[]).length > 0) monthSessions++;
+    if (log.weight) weightArr.push(log.weight);
+  }
+  const avgWt  = weightArr.length
+    ? (weightArr.reduce((a,b)=>a+b,0) / weightArr.length).toFixed(1)
+    : '—';
+  const minWt  = weightArr.length ? Math.min(...weightArr).toFixed(1) : '—';
+
+  // Day headers
+  const hdrs = ['Su','Mo','Tu','We','Th','Fr','Sa'].map(d => `<div class="cal-day-hdr">${d}</div>`).join('');
+
+  // Calendar cells
+  let cells = '';
+  for (let i = 0; i < startDow; i++) cells += '<div class="cal-cell empty"></div>';
+  for (let day = 1; day <= totalDays; day++) {
+    const key    = `${histYear}-${String(histMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const log    = getLog(key);
+    const wType  = getWorkoutType(key);
+    const workout= WORKOUTS[wType];
+    const done   = log.completed || [];
+    const total  = workout.exercises.length;
+    const doneN  = workout.exercises.filter(e => done.includes(e.id)).length;
+    const isToday_ = key === todayKey();
+    const isFuture = key > todayKey();
+    const isPull   = workout.color === 'blue';
+
+    const shortType = {LowerA:'LA',UpperA:'UA',LowerB:'LB',UpperB:'UB',Optional:'Opt',Rest:'—'}[wType];
+    const wtStr = log.weight ? log.weight + '#' : '';
+
+    let cls = '';
+    if (isToday_) cls = 'today';
+    else if (!isFuture && total > 0) {
+      if (doneN === total)    cls = isPull ? 'pull-done'    : 'all-done';
+      else if (doneN > 0)     cls = isPull ? 'pull-partial' : 'partial';
+      else                    cls = 'has-workout';
+    }
+
+    cells += `
+      <div class="cal-cell ${cls}" onclick="openHistoryDay('${key}')">
+        <div class="cell-num">${day}</div>
+        <div class="cell-tag">${shortType}</div>
+        ${wtStr ? `<div class="cell-wt">${wtStr}</div>` : ''}
+      </div>`;
+  }
+
+  container.innerHTML = `
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="shiftMonth(-1)">‹</button>
+      <div class="cal-nav-label">${monthLabel}</div>
+      <button class="cal-nav-btn" onclick="shiftMonth(1)">›</button>
+    </div>
+    <div class="cal-grid">${hdrs}${cells}</div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val">${monthSessions} <span>sessions</span></div>
+        <div class="stat-label">Workouts this month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">${avgWt} <span>lbs</span></div>
+        <div class="stat-label">Avg weight · low ${minWt}</div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--text-dim);padding:0 2px 8px;line-height:1.6;">
+      LA = Lower A · UA = Upper A · LB = Lower B · UB = Upper B<br>
+      Filled = all exercises done · Partial = some done · Outline = none done
+    </div>`;
+}
+
+function shiftMonth(delta) {
+  histMonth += delta;
+  if (histMonth > 11) { histMonth = 0; histYear++; }
+  if (histMonth < 0)  { histMonth = 11; histYear--; }
+  renderHistory();
+}
+
+function openHistoryDay(dateKey) {
+  histViewDate = dateKey;
+  renderHistoryDay(dateKey);
+}
+
+function renderHistoryDay(dateKey) {
+  const container = document.getElementById('historyContent');
+  const d = parseDate(dateKey);
+  const dateLabel = d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+  const log       = getLog(dateKey);
+  const wType     = getWorkoutType(dateKey);
+  const workout   = WORKOUTS[wType];
+  const completed = log.completed || [];
+  const isPull    = workout.color === 'blue';
+  const isRest    = wType === 'Rest';
+  const total     = workout.exercises.length;
+  const doneCount = workout.exercises.filter(e => completed.includes(e.id)).length;
+  const scheduled = getScheduledType(dateKey);
+  const isOverridden = log.overridden && log.workoutType && log.workoutType !== scheduled;
+
+  const exRows = isRest
+    ? '<div style="color:var(--text-dim);font-size:13px;padding:8px 0;">Rest day — no exercises scheduled.</div>'
+    : workout.exercises.map(ex => {
+        const done = completed.includes(ex.id);
+        const col  = done ? (isPull ? 'var(--blue)' : 'var(--teal)') : 'var(--text-dim)';
+        return `
+          <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);">
+            <div style="width:20px;text-align:center;color:${col};font-weight:600;font-size:14px;">${done ? '✓' : '·'}</div>
+            <div>
+              <div style="font-size:14px;color:${done ? col : 'var(--text)'};">${ex.name}</div>
+              <div style="font-size:11px;color:var(--text-dim);">${ex.meta}${ex.note ? ' · ' + ex.note : ''}</div>
+            </div>
+          </div>`;
+      }).join('');
+
+  container.innerHTML = `
+    <button class="back-btn" onclick="backToCalendar()">← Back</button>
+    <div class="history-detail">
+      <div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">${dateLabel}</div>
+      <div style="font-family:'Lora',serif;font-size:18px;color:var(--text);margin-bottom:4px;">
+        ${workout.icon} ${workout.label} · ${workout.subtitle}
+        ${isOverridden ? '<span style="font-size:11px;color:var(--gold);margin-left:6px;">overridden</span>' : ''}
+      </div>
+      ${total > 0 ? `<div style="font-size:12px;color:var(--text-mid);margin-bottom:10px;">${doneCount} of ${total} exercises completed</div>` : ''}
+      ${log.weight || log.sleep ? `<div style="font-size:13px;color:var(--gold);margin-bottom:12px;display:flex;align-items:center;gap:14px;">${log.weight ? `<span>⚖ ${log.weight} lbs</span>` : ''}${log.sleep ? `<span>💤 ${log.sleep} hrs</span>` : ''}</div>` : ''}
+      <div>${exRows}</div>
+    </div>`;
+}
+
+function backToCalendar() {
+  histViewDate = null;
+  renderHistory();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════════════════
+function initSettings() {
+  document.getElementById('startDateInput').value   = state.programStartDate;
+  document.getElementById('startTypeSelect').value  = String(state.startRotationIndex);
+
+}
+
+function saveSettings() {
+  const d = document.getElementById('startDateInput').value;
+  const i = parseInt(document.getElementById('startTypeSelect').value);
+  if (d) state.programStartDate = d;
+  state.startRotationIndex = isNaN(i) ? 0 : i;
+  save();
+  renderToday();
+  const el = document.getElementById('settingsStatus');
+  el.textContent = '✓ Saved'; el.style.color = 'var(--teal)';
+  setTimeout(() => el.textContent = '', 2500);
+}
+
+
+
+// ═══════════════════════════════════════════════════════════════════
+// CSV EXPORT
+// ═══════════════════════════════════════════════════════════════════
+function exportCSV() {
+  const rows = [['Date','Scheduled Workout','Actual Workout','Overridden','Exercises Done','Total Exercises','Pct Complete','Weight (lbs)','Sleep (hrs)']];
+  const today_ = todayKey();
+  // Go back 365 days and forward 30 days
+  const start_ = parseDate(today_);
+  start_.setDate(start_.getDate() - 365);
+  const end_ = parseDate(today_);
+  end_.setDate(end_.getDate() + 30);
+  const cur = new Date(start_);
+  while (cur <= end_) {
+    const key = localDateKey(cur);
+    const log = state.logs[key];
+    if (log && (log.completed?.length || log.weight)) {
+      const scheduled  = getScheduledType(key);
+      const actual     = getWorkoutType(key);
+      const workout    = WORKOUTS[actual];
+      const doneCount  = workout.exercises.filter(e => (log.completed||[]).includes(e.id)).length;
+      const total      = workout.exercises.length;
+      const pct        = total ? Math.round(doneCount/total*100) : 0;
+      rows.push([
+        key,
+        WORKOUTS[scheduled].label + ' — ' + WORKOUTS[scheduled].subtitle,
+        workout.label + ' — ' + workout.subtitle,
+        log.overridden && actual !== scheduled ? 'Yes' : 'No',
+        doneCount, total, pct + '%',
+        log.weight || '',
+        log.sleep || ''
+      ]);
+    }
+    cur.setDate(cur.getDate() + 1);
+  }
+  const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv' }));
+  a.download = 'ironlog-export.csv';
+  a.click();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CONFETTI
+// ═══════════════════════════════════════════════════════════════════
+function confetti() {
+  const wrap   = document.getElementById('confettiWrap');
+  const colors = ['#2EA896','#4A88C7','#1D7268','#D4A84B','#2D5A8E','#1A4030'];
+  wrap.innerHTML = '';
+  for (let i = 0; i < 50; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = [
+      `left:${Math.random()*100}vw`,
+      `top:-10px`,
+      `background:${colors[Math.floor(Math.random()*colors.length)]}`,
+      `animation-delay:${Math.random()*0.9}s`,
+      `animation-duration:${0.9+Math.random()*0.7}s`,
+      `width:${6+Math.random()*6}px`,
+      `height:${6+Math.random()*7}px`
+    ].join(';');
+    wrap.appendChild(el);
+  }
+  setTimeout(() => wrap.innerHTML = '', 2800);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════
+(function() {
+  document.getElementById('dateChip').textContent =
+    new Date().toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+
+  loadState();
+  renderToday();
+})();
+</script>
+</body>
+</html>
